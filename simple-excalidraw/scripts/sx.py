@@ -265,6 +265,12 @@ class Diagram:
         b = self._shapes[dst]["rect"]
         (x1, y1), (x2, y2) = _endpoints(a, b, src_shift, dst_shift)
         eid = id or f"a_{src}_{dst}"
+        if any(e["id"] == eid for e in self.elements):
+            raise ValueError(
+                f"arrow id {eid!r} already exists: {src} -> {dst} is drawn twice "
+                "(flow() plus arrow() on the same pair?). One pair, one arrow; "
+                "use double=True for a round trip, or pass id= for a deliberate second arrow."
+            )
         el = _base(eid, "arrow", x=x1, y=y1, w=abs(x2 - x1), h=abs(y2 - y1),
                    stroke=color, fill=TRANSPARENT, stroke_width=STROKE_WIDTH)
         el["roundness"] = dict(ARROW_ROUNDNESS)

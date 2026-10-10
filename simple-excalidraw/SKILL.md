@@ -21,35 +21,37 @@ Pin down four things. They decide most of the layout before any element exists.
 
 - **The question.** Write the title first, as a sentence fragment a non-engineer would say. If the title needs a technical noun, the diagram is probably explaining too much.
 - **The occasion.** A pitch or a slide gets five to nine boxes. A walkthrough or a design note tolerates up to about fourteen. An ER sheet is a reference and plays by its own rules (see the families below).
-- **The reference set.** Look for diagrams the user already has, in the repo or attached. Match their font, palette, box size and title style exactly; a new diagram should look drawn by the same hand on the same day. When the user hands over a reference format ("table name, column names, types, how they connect"), copy that format literally.
+- **The reference set.** Look for diagrams the user already has, in the repo or attached. Match their font, palette, box size and title style exactly; a new diagram should look drawn by the same hand on the same day. When the user hands over a reference format ("table name, column names, types, how they connect"), copy that format literally. With no reference in sight, `references/style-spec.md` is the reference, and the builder already applies it.
 - **The facts.** Names, counts and identifiers come from the code, the schema or the database, never from memory. Numbers on a diagram are exact (4,224, not "about 4,000"); a round number reads as a guess.
 
 ## The method
 
 1. **List the actors.** Nouns only: systems, stores, roles, documents. Count them. Past fourteen, split into a series where each diagram redraws the previous one and adds one part, so the reader watches the system assemble. Three or more moving parts never get introduced in a single picture.
 2. **Choose the family.**
-   - *Flow*: a spine of five to nine boxes in one direction, a fan-in at the top or a fan-out at the bottom, at most one side element hanging off with labelled arrows. The default.
+   - *Flow*: a spine of five to nine boxes in one direction, a fan-in at the top or a fan-out at the bottom, at most one side element hanging off with labelled arrows. Two symmetric lanes that split and rejoin (the same machine, two sources) are still a flow. The default.
    - *Table*: a title, three column heads, six or seven rows at one constant pitch. Each row is [what arrived | what the system did | the outcome]. Alignment carries the order, so it needs zero or one arrow. Use it for "arrival by arrival" and "door by door" stories.
    - *Funnel*: three shrinking circles, one big number each, two leader lines to two labelled boxes. Four shapes, six words. Use it when the whole point is a count collapsing.
    - *Reference sheet*: an ER diagram. Table name in a tinted header, `PK` / `FK` prefixes, `column : type` lines, dashed grey arrows from FK to PK, three lanes in three tints, heavier strokes on the tables that matter. No prose anywhere.
 3. **Pick one direction and lay the spine.** Top to bottom for pipelines, left to right for handoffs between parties. Boxes on the spine share one centre line; rows repeat one pitch; everything sits on a 10 px grid. Side things go to the side and join the spine with one or two arrows. Containers appear only to say "these belong to one owner or one side", never for decoration.
 4. **Name things.** A box label is a NOUN in capitals, five words or fewer, with an optional lowercase second line saying what it does or decides ("BEACON / manufacturer", "TPA / verifies the claim qualifies"). Use the words the audience uses: product words on a product slide, the codebase's exact symbol (`pbm_claim_events.jsonl`, `TRN02`, `A-04 / C-09`) on a technical one, so a slide can be checked against the repo. Words like mock, synthetic, demo, harness, prompt or LLM stay off a product pitch.
 5. **Draw arrows.** One arrow per relationship, bound to a shape at both ends, straight, one head. Label an arrow only when something nameable moves along it, in five words or fewer ("records in", "835", "verdicts out"). Dashed means weak, absent or not yet real, and a diagram carries at most a few of those.
-6. **Assign colour by meaning.** Ink for everything by default, then at most three accents, each standing for one thing inside this diagram: blue for inputs and sources, red for the one box the diagram is about, orange for storage and rules and waiting, green for outputs and done. Grey fill marks storage, sources and things outside the system. Emphasis is a 4 px stroke on one box, never an extra shape or a bigger label.
+6. **Assign colour by meaning.** Ink for everything by default, then accents, each standing for one thing inside this diagram and never more than four: blue for inputs and sources, red for the one box the diagram is about, orange for storage and rules and waiting, green for outputs and done. Two or three is typical; the moment a colour needs a legend there are too many. Grey fill marks storage, sources and things outside the system. Emphasis is a 4 px stroke on one box, never an extra shape or a bigger label.
 7. **Allow one footnote.** If the picture truly needs a caveat, it is one full-width note at the very bottom. One. Everything else the speaker says out loud.
 8. **Build, check, look, deliver.** Write the diagram as a short Python script against `scripts/sx.py`, run `scripts/lint.py`, render with `scripts/render.py`, open the PNG and fix what is wrong (overlapping text, an arrow not touching its box, a label wider than its box). Hand-written JSON is how arrows end up bound to nothing; the builder exists so that cannot happen.
 
 ```
 python my_diagram.py                                   # imports sx from the skill's scripts/ dir
+python <skill>/scripts/lint.py out.excalidraw --measure   # the counts in this skill's own vocabulary
 python <skill>/scripts/lint.py out.excalidraw          # ERROR = fix it; WARN = look at it
-python <skill>/scripts/render.py out.excalidraw        # writes out.png beside it (first run needs
+python <skill>/scripts/render.py out.excalidraw        # writes out.png beside it; needs network
+                                                       #   (fetches Excalidraw from esm.sh) and, once:
                                                        #   pip install -r scripts/requirements.txt
-                                                       #   python -m playwright install chromium)
+                                                       #   python -m playwright install chromium
 python <skill>/scripts/sx.py merge ALL.excalidraw 01.excalidraw 02.excalidraw
 python <skill>/scripts/sx.py append canvas.excalidraw new.excalidraw
 ```
 
-The linter's limits were set from the approved set and the rejected set: every approved diagram passes, every rejected one fails on five or more counts. An ERROR is a style break; a WARN (a long footnote, an unbound ER arrow) is the linter asking you to look.
+The linter's limits were set from the approved set and the rejected set: every approved diagram passes, every rejected one fails on five or more counts. An ERROR is a style break; a WARN (a long footnote, an unbound ER arrow) is the linter asking you to look. PASS is a floor, not the contract: the limits sit well above the budgets in this file, so `--measure` against the box and arrow counts above is the real check, and only the rendered PNG shows text sitting on a line or a label shrunk to fit.
 
 ## The look
 
@@ -58,7 +60,7 @@ One font, one line weight, one sketch level, five colours. The full measured spe
 | | |
 |---|---|
 | font | Excalifont (`fontFamily: 5`), everywhere |
-| sizes | title 39 · section head 29 · box name 24-26 · role line and notes 20-22 · arrow label 19-20 |
+| sizes | title 39 · section head 29 · box text 24-29 (29 on a short spine, 26 for small boxes, 24 when a box holds two lines of body) · free notes 20-22 · arrow label 19-20. A box's name and its role line share one size; caps versus lowercase is the whole hierarchy |
 | strokes | width 2; width 4 on the one emphasised box; `roughness: 1`; rounded corners |
 | colours | ink `#1e1e1e` · blue `#1971c2` · red `#e03131` · orange `#f08c00` · green `#2f9e44`; fills transparent or grey `#e9ecef` |
 | boxes | about 380×150 or 340×110; the hero box wider; small boxes 260×180 when several sit inside one container |
@@ -107,10 +109,27 @@ d.box("dash", "DASHBOARD", x=300, y=1840, w=400, h=180, color=GREEN)
 d.box("agent", "AI AGENT\nLAYER", x=1120, y=1840, w=400, h=180, color=GREEN)
 d.arrow("api", "dash", src_shift=-150)
 d.arrow("api", "agent", src_shift=150)
-d.save("01-system-overview.excalidraw")
+d.save("system_overview.excalidraw")
 ```
 
 Twelve boxes, one container, eight arrows, two arrow labels, four colours each meaning one thing, one title, no notes. The output matches the approved reference element for element; the script is shorter than the JSON of the first box in the diagram it replaced. `src_shift` / `dst_shift` slide an arrow's endpoint along the box edge so two arrows leaving one box fan out instead of stacking.
+
+## Builder API
+
+`scripts/sx.py` is standard-library Python. A diagram script lives wherever the user wants it and starts with `sys.path.insert(0, "<path to this skill>/scripts")` before `from sx import ...`. Coordinates are canvas pixels, origin top-left, on a 10 px grid.
+
+| call | what it does |
+|---|---|
+| `Diagram(title, *, x=120, y=40, size=39)` | the canvas; the title is free text at the top-left |
+| `.container(id, label=None, *, x, y, w, h, color, fill)` | a grouping box; `label=None` draws it bare, which is what the references do when the title already names the group |
+| `.box(id, name, *, x, y, w, h, sub=None, color=INK, fill="transparent", size=29, emphasis=False)` | a labelled box; `name` is line one, `sub` an optional lowercase second line at the same size; `emphasis=True` is the 4 px stroke |
+| `.arrow(src, dst, *, label=None, color=INK, double=False, src_shift=0, dst_shift=0)` | a straight arrow bound at both ends; sides are chosen from relative position; a label sits on the line and Excalidraw masks the stroke behind it. A round trip (request and reply, a loop) is one arrow with `double=True`, never two arrows between the same pair. Drawing the same pair twice raises |
+| `.flow(ids, direction=None, gap=120)` | arrows the listed shapes in order. With no `direction` it moves nothing; `direction="down"` or `"right"` also lays them out from the first one at `gap` spacing |
+| `.note(body, *, x, y, size=22)` | free text: the one footnote, a column head. Use `.bounds()` to put it under everything |
+| `.move(id, x, y)` · `.bounds()` · `.save(path)` | reposition a shape with its label · `(x0, y0, x1, y1)` of the canvas · write the file and return the dict |
+| `sx.merge(paths, out, gap=700)` · `sx.append(canvas, new, gap=700)` | combine diagrams on one canvas · add one below an existing canvas, append-only, refuses otherwise |
+
+Colours are module constants: `INK BLUE RED ORANGE GREEN PURPLE` for strokes, `GREY_FILL` plus `BLUE_FILL RED_FILL ORANGE_FILL GREEN_FILL` for fills. A label that does not fit its box is shrunk down to 14 px without a warning; size boxes so that never happens, and read the render: a box whose text is visibly smaller than its neighbours' was too small.
 
 ## Series, canvases and appending
 
@@ -130,4 +149,4 @@ The builder handles these; read `references/excalidraw-json.md` before hand-edit
 
 ## Output
 
-Hand over the `.excalidraw` path and the `.png` path for each diagram, the lint result, and one line per diagram saying what question it answers. Do not describe the diagram in prose; the user will look at it. When something could not be drawn simply, say which family it needs and why, rather than drawing it complex.
+Hand over the `.excalidraw` path and the `.png` path for each diagram, the lint result, and one line per diagram saying what question it answers. Do not describe the diagram in prose; the user will look at it. Facts you were given but did not draw because they belong to a second idea go in the handover as "not drawn, next diagram", never crammed onto the canvas and never silently dropped. When something could not be drawn simply, say which family it needs and why, rather than drawing it complex.

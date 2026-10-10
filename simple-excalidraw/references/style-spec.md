@@ -34,7 +34,8 @@ One font: `fontFamily: 5` (Excalifont). 215 of 215 text elements. No monospace, 
 | title | `39` | left / top | free text at x≈120, y≈30-60, sentence case, plain words |
 | section head | `29` | left / top | free text above a column or row group |
 | box name | `24` or `26` (`29` in the hero flow) | center / middle | bound inside the shape (`containerId`) |
-| box role line, note | `20` or `22` | center / middle inside; left / top when free | second line of a box, or a free note beside it |
+| box role line | same size as the name | center / middle | second line of the same text element, lowercase |
+| note | `20` or `22` | left / top | a free note beside or below the shapes |
 | arrow label | `19` or `20` | center / middle | bound to the arrow |
 | ER field list | `14` / `17` | left / top | reference sheets only |
 | combined-canvas header | `64` red numeral + `52` ink title | left / top | only when merging diagrams onto one canvas |
@@ -53,7 +54,7 @@ Line height `1.25`. Text width = `round(chars × fontSize × 0.55)` (exact in ev
 
 ## Colour
 
-Six strokes exist. A diagram uses ink plus one to three of the others, and each colour means one thing inside that diagram.
+Six strokes exist. A diagram uses ink plus up to four of the others (two or three is typical), and each colour means one thing inside that diagram.
 
 | name | hex | used for |
 |---|---|---|
