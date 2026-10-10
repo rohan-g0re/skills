@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Excalidraw PNG render host</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  #root { display: inline-block; background: #ffffff; }
+  #root svg { display: block; background: #ffffff; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+  // ?bundle-deps is required. The plain ?bundle specifier 404s on a
+  // transitive @braintree/sanitize-url path and the import never resolves.
+  import { exportToSvg } from "https://esm.sh/@excalidraw/excalidraw@0.18.0?bundle-deps";
+
+  window.__moduleReady = false;
+  window.__renderComplete = false;
+  window.__renderError = null;
+
+  window.renderDiagram = async function (doc, padding) {
+    const root = document.getElementById("root");
+    root.innerHTML = "";
+    window.__renderComplete = false;
+    window.__renderError = null;
+
+    const pad = typeof padding === "number" ? padding : 24;
+    const elements = (doc && doc.elements) || [];
+    const appState = Object.assign({}, (doc && doc.appState) || {}, {
+      exportBackground: true,
+      viewBackgroundColor: "#ffffff",
+      exportWithDarkMode: false,
+      exportEmbedScene: false,
+      exportScale: 1,
+      exportPadding: pad,
+    });
+
+    try {
+      const svg = await exportToSvg({
+        elements: elements,
+        appState: appState,
+        files: (doc && doc.files) || {},
+        exportPadding: pad,
+      });
+      root.appendChild(svg);
+
+      // exportToSvg inlines the hand-drawn faces (Excalifont/Virgil) as a
+      // @font-face block inside the SVG; give the browser a tick to apply
+      // them so the screenshot is not taken against the fallback sans.
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+      await new Promise(function (r) { requestAnimationFrame(function () { r(); }); });
+
+      const width = parseFloat(svg.getAttribute("width")) || svg.clientWidth;
+      const height = parseFloat(svg.getAttribute("height")) || svg.clientHeight;
+      window.__renderComplete = true;
+      return { success: true, width: width, height: height };
+    } catch (err) {
+      window.__renderError = String((err && err.message) || err);
+      window.__renderComplete = true;
+      return { success: false, error: window.__renderError };
+    }
+  };
+
+  window.__moduleReady = true;
+</script>
+</body>
+</html>
