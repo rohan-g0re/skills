@@ -1,4 +1,8 @@
-# skills
+# Skills
+
+<p align="center">
+  <img src="docs/img/cover.jpg" alt="Skills cover" width="560">
+</p>
 
 Agent skills I use with Claude Code. Each folder is one skill: a `SKILL.md` the agent reads when the task matches its description, plus whatever references and scripts the skill needs.
 
