@@ -8,7 +8,7 @@ Agent skills I use with Claude Code. Each folder is one skill: a `SKILL.md` the 
 
 | skill | what it does |
 |---|---|
-| [`easy-explain/`](easy-explain/SKILL.md) | Writes study documents and explainers a person reads start to finish and comes away conversant. Flowing teaching prose, a fixed per-topic structure, self-contained, scoped to a stated limit. |
+| [`easy-explain/`](easy-explain/SKILL.md) | Explains things from first principles: what somebody needed, what went wrong, what any answer had to do, then the design, why it beat the alternatives and what it costs. Works for full documents and for one confusing sentence in chat. |
 | [`simple-excalidraw/`](simple-excalidraw/SKILL.md) | Draws simple architectural Excalidraw diagrams: a handful of boxes, one flow direction, plain labels, colour that means something, a hand-drawn look. Ships a builder, a linter and a PNG renderer. |
 
 ## Install

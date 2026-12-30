@@ -1,91 +1,123 @@
 ---
 name: easy-explain
-description: Writes study documents, explainers, learning guides, concept breakdowns, prep material, onboarding docs, and any documentation meant to be READ AND UNDERSTOOD by a human — as opposed to skimmed, referenced, or executed. Use this skill whenever the user asks to "explain topics", "create a study doc", "make me a guide I can learn from", "break down these concepts", "prepare me for an interview/exam/meeting", "write documentation for a person", or hands over a list of topics/bullets and wants them turned into readable teaching material. Also use when the user asks for something "comprehensive but only up to what I need", "self-contained", "the only thing I should have to read", or complains that previous docs felt like definitions dumps, bullet spam, or Wikipedia. The output of this skill is flowing teaching prose with a fixed per-topic structure — not reference docs, not API docs, not slide bullets.
+description: Explains things from first principles, for a person who has to understand them and pass them on. Use for explainers, study documents, learning guides, handoff and KT documents, onboarding and prep material, "why is it built this way", "explain this to me", "I don't understand this", a list of topics to turn into reading material, or a complaint that a document reads like definitions, bullets or Wikipedia. Also use for a single confusing sentence, term, chart or diagram in chat. Not for API reference, slide copy or marketing.
 ---
 
-# Writing Human Explainers
+# Easy explain
 
-A skill for producing learning documents that a person reads start-to-finish and comes away *conversant* — able to talk about the material like they've used it, not like they memorized it. The style was reverse-engineered from a study document the user rated as exactly right in length, language, verbosity, and humanity. Reproduce that, every time.
+The reader wants to know **why** the thing is the way it is. Once they have the reasons, they can work out the details, notice what is wrong with it, and explain it to someone else.
 
-## The core contract
+So every explanation here is a **derivation**. It starts from what somebody needed, shows what went wrong, works out what any answer would have to do, and only then shows the answer. By the time the reader meets the design, they could nearly have designed it themselves. A correct description with the reasons attached afterwards is the usual way this goes wrong.
 
-Every explainer makes three promises. Violating any one of them fails the document:
+First decide which job you have:
 
-1. **Self-contained.** The reader should never need to ask a follow-up, google a term, or consult a second source. If a term appears, it gets defined in-line, in passing, the first time. The document is the *only* study material.
-2. **Scoped to a stated limit.** Comprehensive *up to* the reader's actual need (a time budget, an interview screen, a decision they must make) and not one paragraph past it. Depth is a budget you spend deliberately — going deep everywhere is as much a failure as being shallow everywhere.
-3. **Understanding over information.** The reader must come away knowing *when and why* a thing is used — the mechanism — not just what it is. A definition without its "why" is banned.
+- **One question** (a term, a sentence, a chart, "I don't get this part"): go to [One question](#one-question). Answer in chat.
+- **A document** (a system, a process, a design, a field, a list of topics): work through the next three sections in order. Read [`references/worked-example.md`](references/worked-example.md) before you write. It is a full short document in the target voice, and it shows the tone better than the rules do.
 
-## Before writing: establish scope
+## Think it through first
 
-Extract (or ask for, if truly absent) three things:
+Do this before writing any prose. Start by reading: every source the user gave you, in full, then the code, the documents or the web for what they leave open. Each step below ends with something you can write down in a line or two. If you can't, go back and read more, or ask.
 
-- **The occasion**: what will the reader *do* with this? (interview Thursday, onboarding week one, deciding between vendors). The occasion sets the depth ceiling for every topic.
-- **The budget**: reading time or length. Then respect it. If asked for 90 minutes of material, deliver ~90 minutes (a slight overrun for clarity is acceptable; 2x is not).
-- **The reader's existing ground**: what do they already know or have hands-on? This decides vocabulary level AND creates personalization hooks (see below).
+1. **The reader.** What do they know already, what will they do with this, and how long do they have? Someone who has to present it needs the weak points and the hard questions. Someone who starts a job on Monday needs the whole route once, end to end. Someone who already uses the thing has met its surprises, so explain those.
+2. **The result.** What does somebody actually pay for or depend on here? The thing being explained is only how they get it. A traveller wants to be in Boston by nine. The timetable, the signals and the train are how.
+3. **The parts, and the one distinction.** What has to work together to produce that result? And which two or three things do people call by one name when they are really different? That distinction usually unlocks the whole topic, so find it early and give it its own section. Set the things side by side on what matters: who each one serves, what "done" means, what sets its pace, what a late change costs.
+4. **Before.** Walk through how it was done before, or how it is done without this, in the order it happens. Look for the step that comes too late, the step nobody owns, or the thing that is only known in one place.
+5. **One real case.** Follow one named case from start to finish, with its dates and numbers. Look for one that happened before you make one up, and say so if you did. Then look for a second case that your neat explanation does not cover, and keep it.
+6. **The causes.** Group the symptoms by what produces them. Check whether the last cause feeds the first. If it does, that loop explains why fixing one step never worked.
+7. **What any answer has to do.** Turn each cause into one requirement, written without naming the real solution. Test the list: a reader who had only this could design a fair rival.
+8. **The answer, part by part.** Match each part to a requirement. For each, find the obvious alternative and why it lost. A part that matches no requirement is history, habit or a mistake, and saying which one is useful.
+9. **The price.** What does this design make worse? What is the strongest argument against it, and when would that argument win? Look past the objections already raised by the people involved. Ask what an outside expert would say from general principles, and answer that one properly.
+10. **What you know and how.** Mark each important claim as counted, stated by someone, or your own inference. The mark goes next to the claim in the finished text. One disclaimer for the whole document doesn't tell the reader which number to doubt.
 
-Depth is not uniform. Rank the topics: the 2–3 load-bearing concepts get the fullest treatment; supporting concepts get solid mid-size sections; long-tail items get tight paragraphs or one-liners. Say so openly in the doc ("if you get only one section solid, make it this one").
+For a **list of topics** (an interview, an exam), do the same thing one level up. Find the problem the topics share, order them so each one answers a question the previous one raised, and spend the space on the two or three that carry the rest.
 
-## The per-topic structure
+## Put it on the page
 
-Every topic, no matter its size, follows the same three-beat arc. In big sections the beats are labeled paragraphs; in one-liners they compress into a single sentence — but all three beats are always present.
+This is the usual order. Drop what the topic does not need. Never drop the problem before the answer, or the price after it. The names below are for you. Write headings from the topic itself, so that two documents made with this skill don't share a table of contents.
 
-**Beat 1 — What it is.** Plain-language definition, concrete from the first sentence. Prefer a tiny worked example over an abstract definition ("of all requests in the last 5 minutes, what fraction returned under 300ms? That fraction is your SLI"). Bold the term being defined. If it's a metric or quantity, immediately state which direction is good ("lower is better").
+1. **The answer first.** One short section a busy reader could stop after. State the problem in two or three plain sentences, then what the design does about it.
+2. **How to read this**, when it is longer than about ten minutes: what each part covers, and how to tell a fact from an opinion.
+3. **What it is for.** The result, the parts, and the distinction.
+4. **How it works without this**, and the real case.
+5. **Why that keeps going wrong.** The causes, then the loop.
+6. **What any answer has to do.** A small table works well: cause, requirement, what the design puts there.
+7. **The whole thing at a glance.** Show the shape before the detail, and say what to look at.
+8. **One decision at a time.** The longest part. See below.
+9. **The real case again, run through the design.** Keep the same facts, including the awkward ones. Say what would have changed and what would not. This is where the reader finds out if they understood.
+10. **Other ways it could have been done.** Take the strongest rival seriously and say when it is the better choice.
+11. **Where it is weak**, and what is still open.
 
-**Beat 2 — Why it exists / why it's clever.** The reason this concept was invented; the problem it solves; what goes wrong without it. This is the beat that turns trivia into understanding, and it's the one most documentation skips. Often the strongest form is a compression — a one-sentence mental model the reader can carry out of the room: "reliability turned into a spendable currency so devs and ops stop fighting." Coin one for every major topic.
+### Each decision
 
-**Beat 3 — Where it shows up.** NOT "this is used in X" — that's the banned dumb form. Instead, narrate the *situation*: when a practitioner reaches for it, what triggers its use, what it looks like in a real org, what happens when it's absent. Write it as a mini-scene or a cause-and-effect chain, not a name-drop. If the occasion is an interview/exam, this beat can also state the payoff explicitly: "answering with X here is the correct, senior-sounding reply."
+Cover four things, in this order: what goes wrong without it, what the design does, why this way and not the obvious other way, and what it costs or leaves open. Open on the problem even if an earlier section covered it. One sentence is enough to remind the reader. In a long document these can be small headings. In a short one they are four paragraphs with no labels, or four sentences. Let the topic change the shape: a small decision gets a paragraph, and the one everything hangs on gets a page with its own table or worked number. When every section has the same labels, the same length and the same closing line about cost, it reads like a form.
 
-## The ten style rules
+"Why this way" is the heart of it. Work out the question the reader is about to ask, such as why the buyer does not simply get a survey before making an offer, and answer it with the practical reason. Asking it out loud on the page works once or twice in a document. The rest of the time, give the reason directly.
 
-1. **Prose first.** Flowing paragraphs are the default. Bullets ONLY for genuine enumerations (a list of four signals, a set of commands). Never convert explanation into bullet fragments — bullets are where understanding goes to die.
-2. **Register: "smart friend explaining at a whiteboard."** Simple, natural sentences with a medium density of technical words. Not layman's ("computers talk to each other") and not a jargon dump. Test: every technical term used is either (a) one the reader must learn anyway — so it's defined in-line — or (b) already known to them.
-3. **Second person, direct address.** "You," "your service," "when you're on-call." Speak *to* the reader. Occasional imperatives ("say this framing first") are good — they turn knowledge into usable moves.
-4. **Define in passing, never in glossary.** New term → immediate appositive or parenthetical: "**MTTD — Mean Time To Detect** — on average, how long from when something breaks to when you *notice*." No glossaries, no "see section 4."
-5. **Flag what matters most, openly.** Priority is information. "This is the most important section." "The one subtle point worth knowing." "This is the detail that sounds experienced." Meta-commentary about importance is a feature of this style, not noise.
-6. **Weave connective threads.** Topics must reference each other ("remember saturation from the golden signals — this is what it becomes at the planning level"). Pick 1–3 threads that run the length of the document and pull them through explicitly, so concepts live together instead of sitting in isolated boxes. Name the threads again in the closing.
-7. **Personalize when ground is known.** If the reader has relevant hands-on experience, say so at the exact moment it's relevant: "this is your home turf — you Dockerize things constantly." This converts anxiety into footing. Never fabricate familiarity they don't have — the twin rule is honest scoping: "recognize, don't master," "conversant, not deep," "don't overclaim this."
-8. **Include the practitioner's detail.** Each major topic should carry one small, sharp, non-obvious detail that only someone who's lived with the concept would mention (the SLA-looser-than-SLO gap; high-cardinality labels blowing up the metrics store; averaging failed-request latency hiding pain). One per topic; these are the highest-value sentences in the doc.
-9. **Frame the document at the top, synthesize at the bottom.** Open with a short italic note stating the contract: what this is, how long it takes, what depth level, how to read it ("read straight through — this is the whole thing"). Close with a 2–4 sentence synthesis naming the handful of concepts that matter most and the threads that connect them.
-10. **Bold key terms; italics for emphasis beats.** Bold every term at first definition and sparingly for critical phrases. Italics for spoken-stress words ("*measured*", "*that* something is wrong"). No other decoration — no emoji, no callout boxes, no horizontal-rule spam beyond section breaks.
+### Length
 
-## Sizing guide
+Plan about 200 words per minute of reading. If it does not fit, cut whole topics and say which. Keep the reasons. Say each thing once, in the place where the reader needs it.
 
-For a stated reading budget, target roughly 200–220 words per reading-minute of final prose. Distribute non-uniformly:
+### Pictures and tables
 
-| Topic tier | Share of topics | Treatment |
-|---|---|---|
-| Load-bearing (2–3 topics) | ~20% | Full three-beat arc, 300–450 words, labeled beats, a coined mental model, a practitioner's detail |
-| Supporting | ~50% | Three beats in 150–300 words, at least one of: mental model / practitioner detail / connective thread |
-| Long-tail | ~30% | Compressed to 30–120 words; all three beats present but folded into 1–3 sentences ("one-liners: what + why + when you'd care") |
+Show the real thing when you can: the screen, the form, the diagram. The caption says what to look at in it. Use a table to compare the same few things across several cases. Use a numbered list for steps that happen in order. Reasoning goes in paragraphs, because "because" and "so" disappear in bullets.
 
-If the material genuinely can't fit the budget, cut *topics* (and say what was cut and why it's safe to skip), never cut the "why" beats — a doc of whys with fewer topics beats a doc of whats with all of them.
+## The voice
 
-## Anti-patterns (each one individually sinks the doc)
+It sounds like a colleague who has read everything, has no stake in the design, and is telling you what they found. Calm, plain and direct. They have opinions, and they say which ones are opinions.
 
-- **The definitions dump**: what-it-is beats with no why or when. Reads like flashcards.
-- **The dumb application drop**: "This is used in DevOps." Banned. Show the situation, not the label.
-- **Bullet-fragment disease**: explanation chopped into 5-word bullets. Understanding requires sentences.
-- **Uniform depth**: every topic gets 300 words regardless of importance. Signals the writer didn't rank.
-- **The jargon smuggle**: using an undefined term because "they'll probably know it." They stop reading and start googling — contract broken.
-- **Fake authority**: telling the reader to claim depth they don't have. The style is honest about its own limits ("you're not trying to be a sysadmin here").
-- **The Wikipedia voice**: third-person, passive, hedged ("It is generally considered..."). This style is second-person, active, and committed.
-- **Orphaned topics**: sections that never reference another section. If a topic connects to nothing, either find its thread or question its inclusion.
+**Short sentences, one idea each.** Most run 8 to 18 words. Set up the facts, then let a short sentence say what follows from them. Keep "because", "so" and "but" between the ideas. A run of clipped sentences leaves the reader to work out how they connect.
 
-## Worked example of one mid-size topic (the target voice)
+> The buyer pays the deposit in week one. The survey of the roof happens in week three. So when the money leaves, nobody has looked at the roof.
 
-> ## Toil
->
-> **What it is:** toil is manual, repetitive operational work that's necessary but produces no lasting value — restarting a stuck service by hand, copy-pasting logs into a ticket, running the same three commands every time an alert fires. It's not "hard work" and it's not "bad work" — it's *work a machine should be doing instead of you.*
->
-> **Why teams obsess over capping it:** toil has a nasty property — it grows with the system. If handling one server takes ten manual minutes a week, a thousand servers is impossible by hand. If your ops load grows as fast as your user base, you can never get ahead; you just hire more people to run in place. The whole point of the discipline is to break that link.
->
-> **Where it shows up:** the well-known rule of thumb is that engineers should spend at most ~50% of their time on toil, and the rest building automation that eliminates it. A team drowning past that line is treated as an org-level problem to fix, not told to work harder. If the occasion is a job interview, this is also your bridge line: "I look for the repetitive manual step and I write the thing that kills it" is speaking the interviewer's language exactly.
+**Headings that say something.** "The survey comes too late" tells the reader the point. "Survey process" makes them look for it.
 
-Match that: concrete examples inside the definition, an italicized punch, a mechanism ("grows with the system") instead of a claim, a real number, and an occasion-specific payoff.
+**Explain a word where it first appears.** Use it, say what it is in everyday words in the next sentence, and carry on. If an early section needs a term that a later one explains, use everyday words until then.
 
-## Output format
+> The next step is exchange. That is the day both sides are legally bound to the sale. So anything found after it is the buyer's problem.
 
-- Deliver as a markdown file (or docx only if explicitly requested), presented to the user.
-- One document per stated scope/block — don't merge separately-scoped requests into one file.
-- Title, framing note in italics, numbered `##` sections per topic, `---` between major parts if the doc has parts, closing synthesis in italics.
-- After delivering, summarize in one short paragraph what the doc covers and name the connective threads — do not re-explain the content in chat.
+Watch for ordinary words used in a special sense, such as baseline, dependency, release, settle or commit. Readers trip on these more than on acronyms, because nothing warns them. When a topic has many abbreviations, add one small table of words after the purpose is clear, and still explain each on first use.
+
+**Name the thing.** A person, a step, a number, a date. Say who each person is the first time, and use "they" unless you know otherwise. "The kitchen was sold as two weeks and took eleven" lands. "Estimates were often inaccurate" does not.
+
+**Give the mechanism.** Say what causes what. "The bug with an angry customer attached always gets fixed first, so the page that is slow for everyone stays slow" is a mechanism. "Priorities often conflict" is a label.
+
+**Say how sure you are.** Attach it to the claim, in ordinary words: "that is one person's account", "nobody has measured this", "this is my reading". With an opinion, say what it rests on. Then commit to everything else without hedging. Never invent a source, a quote, a number or a reason to fill a gap. "No one recorded why" is a good sentence.
+
+**Claim only what holds up.** If the design would have made one case clearer but no faster, write that. A modest claim that survives questions is worth more to the reader than a large one that doesn't.
+
+**Speak to the reader when it helps them act**, and otherwise talk about the subject. Trust them to see what matters: put the important thing first and give it room, and leave out announcements such as "this is the key insight" or "here's the clever part".
+
+**Plain punctuation and plain words.** Periods and commas do nearly all the work. Where you would reach for a dash or a semicolon, end the sentence. Bold is for a term where it is defined, or a label the reader will scan for. Explain the thing literally first. If a comparison still helps, make it once, then go back to the real thing.
+
+The same content in two voices:
+
+| Reads like a summary | Reads like this skill |
+|---|---|
+| Caching is a powerful layer that dramatically boosts performance while reducing backend load. | The front page is read 10,000 times an hour and changes twice a day. Building it 10,000 times is wasted work. So the server keeps the last copy and hands that out until something changes. |
+| It's not just a freeze, it's a contract with change. | A freeze puts a price on change. Late work can still get in, but someone has to decide it is worth pushing other work out. |
+| Teams should carefully balance utilization against responsiveness. | A team at 80% has time to absorb a surprise. At 95% it has almost none, so one late request delays everything behind it. |
+
+## One question
+
+Someone is stuck on one thing. Find what they are stuck on, which is often a word nobody defined or a wrong assumption one step earlier.
+
+1. **Answer in the first sentence**, in words they already use. If they believe something wrong, correct it here: "No, a draft pull request can't be merged by accident. Draft means the merge button is switched off."
+2. **Give one small example with real-looking numbers**, and carry it through. "The job takes 2 days. At 80% full it waits 8 days. At 95% it waits 38." If you made the numbers up, say so.
+3. **Say why it exists**: what goes wrong without it, using the same example.
+4. **Go back to their sentence, chart or diagram** and say what it means now, piece by piece.
+5. **Leave them one line to keep**, when there is an honest one. The best ones sort things that were tangled: "Revenue is what you sold. Profit is what was left. Cash is what is in the bank today."
+
+Usually 100 to 300 words. For two or more things that get confused, use a small table with an example column. For something that happens in order, use numbered steps in plain sentences. If the confusion comes from a mistake in the source, say that the source is wrong.
+
+## Before you hand it over
+
+Read it once as the reader, from the top, and fix what fails.
+
+- Cover everything after the requirements. Could the reader guess roughly what the design has to look like?
+- Take each part of the design. Can you point to the problem it solves, the alternative it beat, and what it costs?
+- Find the objection you would least like to be asked about. Is it in the document, with an answer?
+- Take each term, including the ordinary-looking ones. Is it explained where it first appears?
+- Take each number, quote and claim. Would you say it out loud to someone who was there?
+- Read one page aloud. Does any sentence need a second try, repeat an earlier one, or exist only to sound good? Rewrite it or cut it.
+
+Deliver a Markdown file unless the user asked for another format. In chat, say in two or three sentences what the document argues and what is still uncertain. Leave the teaching in the document.
